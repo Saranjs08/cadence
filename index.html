@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cadence — Organize Your Time, Master Your Life</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <div class="logo">
+    <div class="logo-icon">⏱</div>
+    <div class="logo-text">Ca<span>dence</span></div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Overview</div>
+    <div class="nav-item active" onclick="showPage('dashboard', this)">
+      <span class="icon">🏠</span><span>Dashboard</span>
+    </div>
+    <div class="nav-item" onclick="showPage('calendar', this)">
+      <span class="icon">📅</span><span>Calendar</span>
+    </div>
+    <div class="nav-item" onclick="showPage('events', this)">
+      <span class="icon">⚡</span><span>Events</span>
+      <span class="nav-badge" id="events-badge">4</span>
+    </div>
+    <div class="nav-item" onclick="showPage('todo', this)">
+      <span class="icon">✅</span><span>To-Do List</span>
+      <span class="nav-badge" id="todo-badge">7</span>
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Productivity</div>
+    <div class="nav-item" onclick="showPage('habits', this)">
+      <span class="icon">🔥</span><span>Habit Tracker</span>
+    </div>
+    <div class="nav-item" onclick="showPage('notes', this)">
+      <span class="icon">📝</span><span>Notes</span>
+    </div>
+    <div class="nav-item" onclick="showPage('pomodoro', this)">
+      <span class="icon">🍅</span><span>Pomodoro</span>
+    </div>
+    <div class="nav-item" onclick="showPage('analytics', this)">
+      <span class="icon">📊</span><span>Analytics</span>
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">AI & Tools</div>
+    <div class="nav-item" onclick="showPage('ai', this)">
+      <span class="icon">🤖</span><span>AI Assistant</span>
+    </div>
+    <div class="nav-item" onclick="showPage('notifications', this)">
+      <span class="icon">🔔</span><span>Notifications</span>
+      <span class="nav-badge red" id="notif-badge">3</span>
+    </div>
+    <div class="nav-item" onclick="showPage('admin', this)">
+      <span class="icon">⚙️</span><span>Admin Panel</span>
+    </div>
+  </div>
+
+  <div class="user-area">
+    <div class="avatar">AK</div>
+    <div class="user-info">
+      <div class="user-name">Alex Kumar</div>
+      <div class="user-plan">Pro Plan</div>
+    </div>
+    <span style="color:var(--text3);font-size:14px">⋯</span>
+  </div>
+</aside>
+
+<!-- Main -->
+<div class="main">
+  <div class="topbar">
+    <div class="page-title" id="page-title">Dashboard</div>
+    <div class="topbar-actions">
+      <div class="search-box">
+        <span class="icon">🔍</span>
+        <input type="text" placeholder="Search events…" id="global-search" oninput="handleSearch(this.value)">
+      </div>
+      <div class="btn-icon" data-tip="Notifications" onclick="showPage('notifications', null)">🔔</div>
+      <div class="btn-icon" data-tip="Focus Mode" onclick="toggleFocusMode()">🎯</div>
+      <button class="btn btn-primary" onclick="openEventModal()">+ New Event</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:var(--accent-bg)">📅</div>
+          <div>
+            <div class="stat-label">Today's Events</div>
+            <div class="stat-value" id="stat-today">5</div>
+            <div class="stat-sub">2 upcoming</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:var(--green-bg)">✅</div>
+          <div>
+            <div class="stat-label">Completed</div>
+            <div class="stat-value" style="color:var(--green)" id="stat-done">12</div>
+            <div class="stat-sub">This week</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:var(--red-bg)">⚠️</div>
+          <div>
+            <div class="stat-label">Missed</div>
+            <div class="stat-value" style="color:var(--red)" id="stat-missed">2</div>
+            <div class="stat-sub">Reschedule needed</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:var(--amber-bg)">📈</div>
+          <div>
+            <div class="stat-label">Productivity</div>
+            <div class="stat-value" style="color:var(--amber)">84%</div>
+            <div class="stat-sub">↑ 6% from last week</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <div class="dash-left">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Today's Schedule</div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <span style="font-size:12px;color:var(--text3)" id="today-date-label"></span>
+                <span class="card-link" onclick="showPage('events', null)">View all →</span>
+              </div>
+            </div>
+            <div class="event-list" id="today-events-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Upcoming Events</div>
+              <span class="card-link" onclick="showPage('calendar', null)">Calendar →</span>
+            </div>
+            <div class="event-list" id="upcoming-events-list"></div>
+          </div>
+        </div>
+
+        <div class="dash-right">
+          <div class="card" style="padding:16px">
+            <div class="mini-cal" id="mini-calendar"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title" style="color:var(--red)">⚠ Missed Events</div>
+            </div>
+            <div class="event-list" id="missed-events-list"></div>
+          </div>
+
+          <div class="card" style="padding:16px">
+            <div class="card-title" style="margin-bottom:14px">Weekly Progress</div>
+            <div style="display:flex;flex-direction:column;gap:10px" id="weekly-progress"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CALENDAR PAGE -->
+    <div class="page" id="page-calendar">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+        <div style="display:flex;align-items:center;gap:12px">
+          <button class="btn btn-ghost" onclick="calNav(-1)">‹ Prev</button>
+          <span style="font-size:15px;font-weight:600" id="cal-month-label"></span>
+          <button class="btn btn-ghost" onclick="calNav(1)">Next ›</button>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <div class="cal-view-tabs">
+            <div class="cal-tab active" onclick="switchCalView('month', this)">Month</div>
+            <div class="cal-tab" onclick="switchCalView('week', this)">Week</div>
+            <div class="cal-tab" onclick="switchCalView('agenda', this)">Agenda</div>
+          </div>
+          <button class="btn btn-primary" onclick="openEventModal()">+ Event</button>
+        </div>
+      </div>
+
+      <div id="cal-month-view">
+        <div class="card" style="padding:0;overflow:hidden">
+          <div style="display:grid;grid-template-columns:repeat(7,1fr);border-bottom:1px solid var(--border)">
+            <div style="text-align:center;padding:10px;font-size:11px;font-weight:600;color:var(--text3)">S</div>
+            <div style="text-align:center;padding:10px;font-size:11px;font-weight:600;color:var(--text3)">M</div>
+            <div style="text-align:center;padding:10px;font-size:11px;font-weight:600;color:var(--text3)">T</div>
+            <div style="text-align:center;padding:10px;font-size:11px;font-weight:600;color:var(--text3)">W</div>
+            <div style="text-align:center;padding:10px;font-size:11px;font-weight:600;color:var(--text3)">T</div>
+            <div style="text-align:center;padding:10px;font-size:11px;font-weight:600;color:var(--text3)">F</div>
+            <div style="text-align:center;padding:10px;font-size:11px;font-weight:600;color:var(--text3)">S</div>
+          </div>
+          <div id="cal-month-grid" style="display:grid;grid-template-columns:repeat(7,1fr)"></div>
+        </div>
+      </div>
+
+      <div id="cal-week-view" style="display:none">
+        <div class="card" style="padding:0;overflow:hidden">
+          <div id="week-view-content"></div>
+        </div>
+      </div>
+
+      <div id="cal-agenda-view" style="display:none">
+        <div class="card" id="agenda-content"></div>
+      </div>
+    </div>
+
+    <!-- EVENTS PAGE -->
+    <div class="page" id="page-events">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap">
+        <div class="search-box" style="width:240px">
+          <span class="icon">🔍</span>
+          <input type="text" placeholder="Search events…" oninput="filterEvents(this.value)" id="event-search">
+        </div>
+        <select class="form-select" style="width:140px;padding:7px 10px" onchange="filterEventsCat(this.value)">
+          <option value="">All Categories</option>
+          <option value="work">Work</option>
+          <option value="personal">Personal</option>
+          <option value="study">Study</option>
+          <option value="health">Health</option>
+          <option value="finance">Finance</option>
+          <option value="travel">Travel</option>
+        </select>
+        <select class="form-select" style="width:130px;padding:7px 10px" onchange="filterEventsPriority(this.value)">
+          <option value="">All Priorities</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+        <button class="btn btn-primary" onclick="openEventModal()" style="margin-left:auto">+ New Event</button>
+      </div>
+      <div class="event-list" id="all-events-list"></div>
+    </div>
+
+    <!-- TODO PAGE -->
+    <div class="page" id="page-todo">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+        <div>
+          <div style="font-size:15px;font-weight:600">To-Do List</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:3px" id="todo-summary"></div>
+        </div>
+        <button class="btn btn-primary" onclick="addTodoModal()">+ Add Task</button>
+      </div>
+      <div style="display:flex;gap:6px;margin-bottom:16px">
+        <button class="btn btn-ghost" onclick="filterTodos('all')" id="tf-all" style="font-size:12px;padding:5px 12px">All</button>
+        <button class="btn btn-ghost" onclick="filterTodos('active')" id="tf-active" style="font-size:12px;padding:5px 12px">Active</button>
+        <button class="btn btn-ghost" onclick="filterTodos('done')" id="tf-done" style="font-size:12px;padding:5px 12px">Completed</button>
+      </div>
+      <div class="card" style="margin-bottom:16px;padding:14px 16px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <span style="font-size:13px;font-weight:500">Overall Progress</span>
+          <span style="font-size:13px;font-weight:600;color:var(--green)" id="todo-pct">0%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="todo-progress-fill" style="background:var(--green);width:0%"></div>
+        </div>
+      </div>
+      <div id="todo-list"></div>
+    </div>
+
+    <!-- HABITS PAGE -->
+    <div class="page" id="page-habits">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+        <div>
+          <div style="font-size:15px;font-weight:600">Habit Tracker</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:3px">Track your daily habits</div>
+        </div>
+        <button class="btn btn-primary" onclick="addHabitModal()">+ Add Habit</button>
+      </div>
+      <div id="habits-list"></div>
+    </div>
+
+    <!-- NOTES PAGE -->
+    <div class="page" id="page-notes">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+        <div style="font-size:15px;font-weight:600">Quick Notes</div>
+        <button class="btn btn-primary" onclick="addNoteModal()">+ New Note</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px" id="notes-list"></div>
+    </div>
+
+    <!-- POMODORO PAGE -->
+    <div class="page" id="page-pomodoro">
+      <div class="card">
+        <div style="text-align:center;margin-bottom:6px;font-size:15px;font-weight:600">Pomodoro Timer</div>
+        <div style="text-align:center;font-size:12px;color:var(--text3);margin-bottom:20px">Focus in 25-minute intervals</div>
+        <div class="pomodoro-wrap">
+          <div class="pomodoro-circle" id="pomo-circle">
+            <div class="pomo-time" id="pomo-display">25:00</div>
+            <div class="pomo-label" id="pomo-mode-label">Focus Session</div>
+          </div>
+          <div style="display:flex;gap:12px">
+            <div style="text-align:center"><div style="font-size:22px;font-weight:700" id="pomo-sessions">0</div><div style="font-size:11px;color:var(--text3)">Sessions</div></div>
+            <div style="text-align:center"><div style="font-size:22px;font-weight:700;color:var(--green)" id="pomo-completed">0</div><div style="font-size:11px;color:var(--text3)">Completed</div></div>
+          </div>
+          <div class="pomo-controls">
+            <button class="btn btn-ghost" onclick="resetPomo()">↺ Reset</button>
+            <button class="btn btn-primary" onclick="togglePomo()" id="pomo-btn" style="min-width:100px">▶ Start</button>
+            <button class="btn btn-ghost" onclick="skipPomo()">Skip ›</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+            <button class="btn btn-ghost" onclick="setPomoMode(25,'Focus')" style="font-size:12px;padding:5px 12px">25 min</button>
+            <button class="btn btn-ghost" onclick="setPomoMode(5,'Short Break')" style="font-size:12px;padding:5px 12px">5 min break</button>
+            <button class="btn btn-ghost" onclick="setPomoMode(15,'Long Break')" style="font-size:12px;padding:5px 12px">15 min break</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANALYTICS PAGE -->
+    <div class="page" id="page-analytics">
+      <div class="stats-row" style="margin-bottom:24px">
+        <div class="stat-card"><div class="stat-icon" style="background:var(--green-bg)">✅</div><div><div class="stat-label">Completed This Week</div><div class="stat-value" style="color:var(--green)">18</div></div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:var(--accent-bg)">📅</div><div><div class="stat-label">Total Events</div><div class="stat-value">47</div></div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:var(--amber-bg)">⏱</div><div><div class="stat-label">Focus Hours</div><div class="stat-value" style="color:var(--amber)">32h</div></div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:var(--blue-bg)">🔥</div><div><div class="stat-label">Best Streak</div><div class="stat-value" style="color:var(--blue)">14d</div></div></div>
+      </div>
+      <div class="analytics-grid">
+        <div class="card"><div class="card-title" style="margin-bottom:14px">Weekly Activity</div><div class="chart-container"><canvas id="chart-weekly"></canvas></div></div>
+        <div class="card"><div class="card-title" style="margin-bottom:14px">Category Distribution</div><div class="chart-container"><canvas id="chart-cat"></canvas></div></div>
+        <div class="card"><div class="card-title" style="margin-bottom:14px">Productivity Trend</div><div class="chart-container"><canvas id="chart-trend"></canvas></div></div>
+        <div class="card"><div class="card-title" style="margin-bottom:14px">Priority Breakdown</div><div class="chart-container"><canvas id="chart-priority"></canvas></div></div>
+      </div>
+    </div>
+
+    <!-- AI ASSISTANT PAGE -->
+    <div class="page" id="page-ai">
+      <div class="card" style="height:calc(100vh - 160px);display:flex;flex-direction:column">
+        <div class="card-header" style="border-bottom:1px solid var(--border);padding-bottom:14px">
+          <div>
+            <div class="card-title">🤖 AI Assistant</div>
+            <div style="font-size:12px;color:var(--text3);margin-top:3px">Smart scheduling, conflict detection, and productivity insights</div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-ghost" style="font-size:12px;padding:5px 12px" onclick="aiSuggest('free slots')">Find free slots</button>
+            <button class="btn btn-ghost" style="font-size:12px;padding:5px 12px" onclick="aiSuggest('conflicts')">Check conflicts</button>
+          </div>
+        </div>
+        <div class="ai-messages" id="ai-messages"></div>
+        <div class="ai-input-area">
+          <input class="ai-input" id="ai-input" placeholder='Try: "Schedule AWS study every day at 7 PM" or "What is my busiest day?"' onkeydown="if(event.key==='Enter')sendAI()">
+          <button class="btn btn-primary" onclick="sendAI()">Send ↗</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOTIFICATIONS PAGE -->
+    <div class="page" id="page-notifications">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+        <div style="font-size:15px;font-weight:600">Notification Center</div>
+        <button class="btn btn-ghost" onclick="clearAllNotifs()" style="font-size:12px">Clear all</button>
+      </div>
+      <div id="notif-center-list"></div>
+    </div>
+
+    <!-- ADMIN PAGE -->
+    <div class="page" id="page-admin">
+      <div style="font-size:15px;font-weight:600;margin-bottom:20px">Admin Panel</div>
+      <div class="stats-row" style="margin-bottom:24px">
+        <div class="stat-card"><div class="stat-icon" style="background:var(--accent-bg)">👥</div><div><div class="stat-label">Total Users</div><div class="stat-value">1,284</div></div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:var(--green-bg)">📅</div><div><div class="stat-label">Total Events</div><div class="stat-value" style="color:var(--green)">14,892</div></div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:var(--blue-bg)">🟢</div><div><div class="stat-label">Active Today</div><div class="stat-value" style="color:var(--blue)">342</div></div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:var(--amber-bg)">⚙️</div><div><div class="stat-label">System Health</div><div class="stat-value" style="color:var(--amber)">99.8%</div></div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">User Management</div>
+          <button class="btn btn-primary" style="font-size:12px;padding:5px 12px" onclick="showNotifToast('Announcement sent to all users!','📢','accent')">📢 Announce</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>User</th><th>Email</th><th>Plan</th><th>Events</th><th>Last Active</th><th>Status</th></tr></thead>
+            <tbody id="admin-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Event Modal -->
+<div class="modal-overlay" id="event-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title-text">Create New Event</div>
+      <div class="modal-close" onclick="closeModal('event-modal')">✕</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Event Title *</label>
+      <input class="form-input" id="ev-title" placeholder="e.g. AWS Study Session">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Description</label>
+      <textarea class="form-textarea" id="ev-desc" placeholder="Add details…"></textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Date *</label>
+        <input class="form-input" type="date" id="ev-date">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Category</label>
+        <select class="form-select" id="ev-cat">
+          <option value="work">Work</option>
+          <option value="personal">Personal</option>
+          <option value="study">Study</option>
+          <option value="health">Health</option>
+          <option value="finance">Finance</option>
+          <option value="travel">Travel</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row-3">
+      <div class="form-group">
+        <label class="form-label">Start Time</label>
+        <input class="form-input" type="time" id="ev-start">
+      </div>
+      <div class="form-group">
+        <label class="form-label">End Time</label>
+        <input class="form-input" type="time" id="ev-end">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Priority</label>
+        <select class="form-select" id="ev-priority">
+          <option value="low">Low</option>
+          <option value="medium" selected>Medium</option>
+          <option value="high">High</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Location</label>
+      <input class="form-input" id="ev-location" placeholder="e.g. Conference Room, Zoom, etc.">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Reminder</label>
+      <select class="form-select" id="ev-reminder">
+        <option value="5">5 minutes before</option>
+        <option value="15" selected>15 minutes before</option>
+        <option value="30">30 minutes before</option>
+        <option value="60">1 hour before</option>
+        <option value="1440">1 day before</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Recurring</label>
+      <select class="form-select" id="ev-recur">
+        <option value="none">No recurrence</option>
+        <option value="daily">Daily</option>
+        <option value="weekly">Weekly</option>
+        <option value="monthly">Monthly</option>
+        <option value="yearly">Yearly</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Event Color</label>
+      <div class="color-options" id="color-options">
+        <div class="color-opt selected" style="background:#7c6af5" data-color="#7c6af5" onclick="selectColor(this)"></div>
+        <div class="color-opt" style="background:#60a5fa" data-color="#60a5fa" onclick="selectColor(this)"></div>
+        <div class="color-opt" style="background:#34d399" data-color="#34d399" onclick="selectColor(this)"></div>
+        <div class="color-opt" style="background:#f472b6" data-color="#f472b6" onclick="selectColor(this)"></div>
+        <div class="color-opt" style="background:#fbbf24" data-color="#fbbf24" onclick="selectColor(this)"></div>
+        <div class="color-opt" style="background:#f87171" data-color="#f87171" onclick="selectColor(this)"></div>
+        <div class="color-opt" style="background:#2dd4bf" data-color="#2dd4bf" onclick="selectColor(this)"></div>
+        <div class="color-opt" style="background:#a78bfa" data-color="#a78bfa" onclick="selectColor(this)"></div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Tags</label>
+      <div style="display:flex;gap:8px">
+        <input class="form-input" id="ev-tag-input" placeholder="Add tag and press Enter…" onkeydown="if(event.key==='Enter'){addTag();event.preventDefault()}">
+        <button class="btn btn-ghost" onclick="addTag()" style="white-space:nowrap">+ Add</button>
+      </div>
+      <div class="tags-display" id="ev-tags-display"></div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px">
+      <button class="btn btn-ghost" onclick="closeModal('event-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEvent()">Save Event</button>
+    </div>
+  </div>
+</div>
+
+<!-- Generic small modal -->
+<div class="modal-overlay" id="small-modal">
+  <div class="modal" style="width:400px">
+    <div class="modal-header">
+      <div class="modal-title" id="small-modal-title">Add</div>
+      <div class="modal-close" onclick="closeModal('small-modal')">✕</div>
+    </div>
+    <div id="small-modal-body"></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px">
+      <button class="btn btn-ghost" onclick="closeModal('small-modal')">Cancel</button>
+      <button class="btn btn-primary" id="small-modal-save">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Notification panel -->
+<div class="notif-panel" id="notif-panel"></div>
+
+<!-- Focus Mode Overlay -->
+<div class="focus-mode-overlay" id="focus-overlay">
+  <div style="font-size:14px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px">Focus Mode</div>
+  <div class="focus-title" id="focus-event-name">Team Standup</div>
+  <div class="focus-task" id="focus-event-time">9:00 AM – 9:30 AM</div>
+  <div class="focus-timer" id="focus-countdown">25:00</div>
+  <div style="display:flex;gap:12px">
+    <button class="btn btn-ghost" onclick="toggleFocusMode()">Exit Focus Mode</button>
+    <button class="btn btn-primary" onclick="togglePomo();showPage('pomodoro',null);toggleFocusMode()">Start Pomodoro</button>
+  </div>
+</div>
+
+<script src="script.js"></script>
+<script type="module" src="firebase.js"></script>
+</body>
+</html>
